@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0f">
+  <link rel="icon" href="data:,">
+  <title>Game Hub</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --panel: #11131b;
+      --panel-hover: #171925;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f7f7fb;
+      --muted: #9a9dab;
+      --accent: #a7ff3f;
+      --accent-dark: #5d941e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 12%, rgba(167, 255, 63, 0.09), transparent 22rem),
+        radial-gradient(circle at 10% 90%, rgba(118, 76, 255, 0.08), transparent 25rem),
+        var(--bg);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, black, transparent 75%);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    nav {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: #10130b;
+      background: var(--accent);
+      box-shadow: 0 0 28px rgba(167, 255, 63, 0.18);
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 32px;
+      align-items: end;
+      padding: 64px 0 38px;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(46px, 7vw, 82px);
+      line-height: 0.92;
+      letter-spacing: -5px;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .intro {
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 15px;
+      color: var(--muted);
+      background: transparent;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 180ms ease;
+    }
+
+    .filter:hover, .filter.active {
+      color: #0e1109;
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .search {
+      width: 210px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      background: var(--panel);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search:focus { border-color: rgba(167, 255, 63, 0.5); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      padding-bottom: 54px;
+    }
+
+    .game-card {
+      min-height: 250px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      color: inherit;
+      text-decoration: none;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.035), transparent 55%),
+        var(--panel);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(167, 255, 63, 0.38);
+      background:
+        linear-gradient(145deg, rgba(167,255,63,.06), transparent 55%),
+        var(--panel-hover);
+    }
+
+    .game-card.hidden { display: none; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .game-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 14px;
+      font-size: 25px;
+      background: rgba(255,255,255,.045);
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 9px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .game-card h2 {
+      margin: 42px 0 7px;
+      font-size: 21px;
+      letter-spacing: -0.7px;
+    }
+
+    .game-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .card-arrow {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #11140c;
+      background: var(--accent);
+      opacity: 0;
+      transform: translateX(-5px);
+      transition: 180ms ease;
+    }
+
+    .game-card:hover .card-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      padding: 25px 0 36px;
+      color: #747785;
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; }
+      .intro { max-width: 520px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 28px, 1180px); }
+      nav { height: 70px; }
+      .nav-status { display: none; }
+      header { padding: 42px 0 28px; }
+      h1 { letter-spacing: -3px; }
+      .toolbar { align-items: stretch; flex-direction: column-reverse; }
+      .search { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+      .game-card { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">G</div>
+        GAME HUB
+      </div>
+      <div class="nav-status"><span class="status-dot"></span> 12 games available</div>
+    </nav>
+
+    <header>
+      <div>
+        <p class="eyebrow">Player 01 / Arcade</p>
+        <h1>Choose your <span>game.</span></h1>
+      </div>
+      <p class="intro">A curated collection of classic casino games and arcade challenges. Pick a game and start playing.</p>
+    </header>
+
+    <main>
+      <div class="toolbar">
+        <div class="filters" aria-label="Game categories">
+          <button class="filter active" data-filter="all">All games</button>
+          <button class="filter" data-filter="casino">Casino</button>
+          <button class="filter" data-filter="arcade">Arcade</button>
+          <button class="filter" data-filter="dice">Dice</button>
+        </div>
+        <input class="search" id="gameSearch" type="search" placeholder="Search games" aria-label="Search games">
+      </div>
+
+      <div class="grid" id="gameGrid">
+        <a class="game-card" href="crash.html" data-category="casino" data-name="crash">
+          <div class="card-top"><div class="game-icon">🚀</div><span class="tag">Casino</span></div>
+          <div><h2>Crash</h2><p>Ride the multiplier before it ends.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="baccarat.html" data-category="casino" data-name="baccarat">
+          <div class="card-top"><div class="game-icon">♦</div><span class="tag">Casino</span></div>
+          <div><h2>Baccarat</h2><p>Choose player or banker and test your luck.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="blackjack_new.html" data-category="casino" data-name="blackjack">
+          <div class="card-top"><div class="game-icon">♠</div><span class="tag">Casino</span></div>
+          <div><h2>Blackjack</h2><p>Get as close to 21 as you can.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="roulette.html" data-category="casino" data-name="roulette">
+          <div class="card-top"><div class="game-icon">◉</div><span class="tag">Casino</span></div>
+          <div><h2>Roulette</h2><p>Pick a number and spin the wheel.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="dice.html" data-category="dice" data-name="dice">
+          <div class="card-top"><div class="game-icon">⚂</div><span class="tag">Dice</span></div>
+          <div><h2>Dice</h2><p>Set your roll range and watch the odds.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="mines.html" data-category="arcade" data-name="mines">
+          <div class="card-top"><div class="game-icon">◆</div><span class="tag">Arcade</span></div>
+          <div><h2>Mines</h2><p>Reveal tiles and avoid hidden mines.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="plinko.html" data-category="arcade" data-name="plinko">
+          <div class="card-top"><div class="game-icon">●</div><span class="tag">Arcade</span></div>
+          <div><h2>Plinko</h2><p>Drop into the board and chase the bonus.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="slots.html" data-category="casino" data-name="slots">
+          <div class="card-top"><div class="game-icon">7</div><span class="tag">Casino</span></div>
+          <div><h2>Slots</h2><p>Spin the reels for a winning combination.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="tower.html" data-category="arcade" data-name="tower">
+          <div class="card-top"><div class="game-icon">▥</div><span class="tag">Arcade</span></div>
+          <div><h2>Tower</h2><p>Climb level by level and collect rewards.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="limbo.html" data-category="dice" data-name="limbo">
+          <div class="card-top"><div class="game-icon">⌁</div><span class="tag">Dice</span></div>
+          <div><h2>Limbo</h2><p>Launch past the target for bigger wins.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="coinflip.html" data-category="arcade" data-name="coinflip">
+          <div class="card-top"><div class="game-icon">◐</div><span class="tag">Arcade</span></div>
+          <div><h2>Coin Flip</h2><p>Heads or tails. The choice is yours.</p></div><span class="card-arrow">→</span>
+        </a>
+        <a class="game-card" href="hilo.html" data-category="casino" data-name="hilo">
+          <div class="card-top"><div class="game-icon">↕</div><span class="tag">Casino</span></div>
+          <div><h2>Hi-Lo</h2><p>Guess whether the next card is higher.</p></div><span class="card-arrow">→</span>
+        </a>
+      </div>
+    </main>
+
+    <footer>
+      <span>GAME HUB / 2026</span>
+      <span>Choose. Play. Repeat.</span>
+    </footer>
+  </div>
+
+  <script>
+    const filters = document.querySelectorAll(".filter");
+    const cards = document.querySelectorAll(".game-card");
+    const search = document.getElementById("gameSearch");
+    let activeFilter = "all";
+
+    function updateCards() {
+      const query = search.value.trim().toLowerCase();
+      cards.forEach((card) => {
+        const matchesFilter = activeFilter === "all" || card.dataset.category === activeFilter;
+        const matchesSearch = card.dataset.name.includes(query) ||
+          card.textContent.toLowerCase().includes(query);
+        card.classList.toggle("hidden", !(matchesFilter && matchesSearch));
+      });
+    }
+
+    filters.forEach((button) => {
+      button.addEventListener("click", () => {
+        filters.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        activeFilter = button.dataset.filter;
+        updateCards();
+      });
+    });
+
+    search.addEventListener("input", updateCards);
+  </script>
+</body>
+</html>
